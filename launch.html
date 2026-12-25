@@ -1,1 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Launching Maternal Bridge...</title>
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient/build/fhir-client.js"></script>
+</head>
+<body>
+  <p>Starting SMART on FHIR authorization...</p>
+  <script>
+    FHIR.oauth2.authorize({
+      // Public client ID (not a secret!)
+      clientId: "maternal-bridge-student-app",
+      // Scopes requested for read-only patient context
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read patient/Condition.read patient/MedicationRequest.read patient/CarePlan.read patient/Appointment.read",
+      // Must match your deployed index.html URL exactly
+      redirectUri: "./index.html"
+    });
+  </script>
+</body>
+</html>
 
