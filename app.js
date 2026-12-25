@@ -1,6 +1,13 @@
+const statusEl = document.getElementById("status");
+
+window.addEventListener("error", (e) => {
+  if (statusEl) {
+    statusEl.innerHTML = `<strong>Script Error:</strong> ${e.message} (line ${e.lineno || "?"}).`;
+  }
+});
+
 // Complete the SMART authorization-code -> access-token exchange
 FHIR.oauth2.ready().then(async (client) => {
-  const statusEl = document.getElementById("status");
   const appEl = document.getElementById("app");
 
   try {
@@ -24,15 +31,18 @@ FHIR.oauth2.ready().then(async (client) => {
     renderMedications(medBundle);
     renderCareAndAppointments(cpBundle, apptBundle);
 
-    statusEl.style.display = "none";
-    appEl.style.display = "block";
+    if (statusEl) statusEl.style.display = "none";
+    if (appEl) appEl.style.display = "block";
     setupFilters();
   } catch (err) {
-    statusEl.innerHTML = `<strong>Unable to load FHIR data:</strong> ${err.message}. Verify sandbox scopes and launch URL.`;
+    if (statusEl) {
+      statusEl.innerHTML = `<strong>Unable to load FHIR data:</strong> ${err.message}. Verify sandbox scopes and launch URL.`;
+    }
   }
 }).catch((err) => {
-  document.getElementById("status").innerHTML =
-    `<strong>SMART Authorization Error:</strong> ${err.message}. Launch this app from the SMART launcher using <code>launch.html</code>.`;
+  if (statusEl) {
+    statusEl.innerHTML = `<strong>SMART Authorization Error:</strong> ${err.message}. Launch this app from the SMART launcher using <code>launch.html</code>.`;
+  }
 });
 
 function renderPatient(patient) {
@@ -117,7 +127,6 @@ function renderObservations(bundle) {
     if (o.valueQuantity) {
       value = formatValue(o.valueQuantity.value, o.valueQuantity.unit || "");
     } else if (o.component && o.component.length > 0) {
-      // Handles Blood Pressure (systolic/diastolic)
       value = o.component
         .map((c) => `${c.code?.text || c.code?.coding?.[0]?.display}: ${formatValue(c.valueQuantity?.value, c.valueQuantity?.unit || "")}`)
         .join(" / ");
