@@ -147,3 +147,62 @@ function renderConditions(bundle) {
 }
 
 function renderMedications(bundle) {
+  const el = document.getElementById("medications-list");
+  const entries = bundle && bundle.entry ? bundle.entry : [];
+  if (entries.length === 0) {
+    el.innerHTML = `<p class="missing">No medication requests returned. This does not confirm the patient takes no medications.</p>`;
+    return;
+  }
+  const items = entries.map((e) => {
+    const m = e.resource;
+    const name = m.medicationCodeableConcept?.text || m.medicationCodeableConcept?.coding?.[0]?.display || "Unnamed medication";
+    const status = m.status || "unknown";
+    return `<li><strong>${name}</strong> — Status: ${status}</li>`;
+  });
+  el.innerHTML = `<ul>${items.join("")}</ul>`;
+}
+
+function renderCareAndAppointments(cpBundle, apptBundle) {
+  const el = document.getElementById("careplan-list");
+  const cpEntries = cpBundle && cpBundle.entry ? cpBundle.entry : [];
+  const apptEntries = apptBundle && apptBundle.entry ? apptBundle.entry : [];
+  const parts = [];
+
+  if (cpEntries.length > 0) {
+    cpEntries.forEach((e) => {
+      const cp = e.resource;
+      const title = cp.title || cp.description || "Care Plan";
+      parts.push(`<li><strong>Care Plan:</strong> ${title} (${cp.status || "unknown"})</li>`);
+    });
+  } else {
+    parts.push(`<li class="missing">No CarePlan records available in this sandbox record.</li>`);
+  }
+
+  if (apptEntries.length > 0) {
+    apptEntries.forEach((e) => {
+      const a = e.resource;
+      const start = a.start ? a.start.slice(0, 10) : "Date TBD";
+      parts.push(`<li><strong>Appointment:</strong> ${a.description || "Follow-up visit"} — ${start} (${a.status || "unknown"})</li>`);
+    });
+  } else {
+    parts.push(`<li class="missing">No upcoming Appointment records available in this sandbox record.</li>`);
+  }
+
+  el.innerHTML = `<ul>${parts.join("")}</ul>`;
+}
+
+function setupFilters() {
+  const buttons = document.querySelectorAll(".filters button");
+  const cards = document.querySelectorAll("#app section.card");
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.dataset.filter;
+      cards.forEach((card) => {
+        const group = card.dataset.group;
+        card.style.display = filter === "all" || group === "all" || group === filter ? "block" : "none";
+      });
+    });
+  });
+}
